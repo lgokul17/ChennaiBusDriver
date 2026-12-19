@@ -37,12 +37,13 @@ button:focus-visible{outline:3px solid var(--led);outline-offset:2px}
 #frame::before{left:0}#frame::after{right:0}
 #visor{position:absolute;left:0;right:0;top:0;height:clamp(20px,3.5vh,34px);background:#14181c;border-bottom:3px solid #262b30}
 #sticker{position:absolute;top:calc(clamp(20px,3.5vh,34px) + 6px);left:50%;transform:translateX(-50%);font-weight:800;font-size:clamp(13px,1.6vw,18px);color:#ffd84a;background:#b3121b;padding:0 12px;border-radius:6px;opacity:.9;white-space:nowrap}
+#vpb{position:absolute;top:calc(clamp(20px,3.5vh,34px) + 36px);left:50%;transform:translateX(-50%);font-weight:700;font-size:13px;color:#fff;background:#d81b60;padding:1px 10px;border-radius:6px;opacity:.9;white-space:nowrap}@media(max-width:900px){#vpb{display:none}}
 #hang{position:absolute;top:clamp(20px,3.5vh,34px);left:62%;width:2px;height:70px;background:#333;transform-origin:top;animation:sway 2.4s ease-in-out infinite alternate}
 #hang::after{content:"";position:absolute;bottom:-14px;left:-9px;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffbe6,#f4f0d4 40%,#e0d8a8)}
 @keyframes sway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
 </style>
 <div id="view"></div>
-<div id="frame"><div id="visor"></div><div id="sticker">அம்மா துணை</div><div id="hang"></div></div>
+<div id="frame"><div id="visor"></div><div id="sticker">அம்மா துணை</div><div id="vpb">வெற்றிப் பயணம் · Vetri Payanam: free for women</div><div id="hang"></div></div>
 
 <style>
 #top{position:fixed;top:calc(clamp(20px,3.5vh,34px) + 8px);left:clamp(20px,4vw,52px);right:clamp(20px,4vw,52px);display:flex;justify-content:space-between;gap:10px;align-items:flex-start;pointer-events:none}
@@ -100,7 +101,7 @@ button:focus-visible{outline:3px solid var(--led);outline-offset:2px}
     <div id="speedo"><div id="kmh">0</div><small>km/h</small></div>
     <button id="doors">Doors (E)</button>
   </div>
-  <div class="side r"><div id="board"><b id="onb">0 on board</b><small id="earn">₹0 collected</small></div><button class="pad" id="brake" aria-label="Brake or reverse">◼</button><button class="pad" id="go" aria-label="Accelerate">▲</button></div>
+  <div class="side r"><div id="board"><b id="onb">0 on board</b><small id="earn">₹0 collected · 0 Vetri Payanam rides</small></div><button class="pad" id="brake" aria-label="Brake or reverse">◼</button><button class="pad" id="go" aria-label="Accelerate">▲</button></div>
 </div>
 
 <style>
@@ -137,7 +138,7 @@ button:focus-visible{outline:3px solid var(--led);outline-offset:2px}
   <div class="cards" id="cards"></div>
   <div class="row"><button class="mode sel" data-m="mission">Pick up passengers</button><button class="mode" data-m="free">Free drive</button></div>
   <div class="row"><button id="play" disabled>Loading the city…</button></div>
-  <p class="help">Stop next to a blue bus shelter, open the doors, and passengers get in. Drop each one at their stop to collect the fare. Keyboard: W/↑ go, S/↓ brake and reverse, A/D or ←/→ steer, Space handbrake, E doors, H horn, M sound, P pause. On a phone, use the buttons.</p>
+  <p class="help">Stop next to a blue bus shelter, open the doors, and passengers get in. Drop each one at their stop to collect the fare. Women ride free with a Vetri Payanam zero-fare ticket (வெற்றிப் பயணம்). Keyboard: W/↑ go, S/↓ brake and reverse, A/D or ←/→ steer, Space handbrake, E doors, H horn, M sound, P pause. On a phone, use the buttons.</p>
   <p class="foot">A fan-made game, not affiliated with MTC Chennai or any shop shown. Shop names belong to their owners and appear as plain-text boards, not logos. Inspired by <a href="https://blrbusdriver.netlify.app" target="_blank" rel="noopener">Bengaluru Bus Driver</a>.</p>
 </div>
 
@@ -166,7 +167,7 @@ const SIGNC=[['#c8102e','#fff'],['#1d4fa0','#ffe14a'],['#ffd400','#b3121b'],['#0
 /* ---------------- dom ---------------- */
 const $=i=>document.getElementById(i);
 const hot=window.claude?.hot;
-let nbKey='mylapore',mode='mission',earned=0,trips=0;
+let nbKey='mylapore',mode='mission',earned=0,trips=0,vp=0;
 const cards=$('cards');
 cards.innerHTML=Object.entries(NB).map(([k,v])=>`<button class="card${k===nbKey?' sel':''}" data-k="${k}"><h2>${v.name}</h2><div class="t">${v.ta} · Route ${v.route}</div><p>${v.blurb}</p></button>`).join('');
 cards.addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;nbKey=c.dataset.k;cards.querySelectorAll('.card').forEach(x=>x.classList.toggle('sel',x===c))});
@@ -457,7 +458,7 @@ function buildWorld(key){
 }
 
 /* ---------------- passengers ---------------- */
-function addWaiting(st){if(st.waiting.length>=5)return;const g=figure(pick(SHIRTS),Math.random()<.45);const ry=Math.atan2(-st.p[0],-st.p[1]);
+function addWaiting(st){if(st.waiting.length>=5)return;const wom=Math.random()<.5;const g=figure(pick(SHIRTS),wom);g.userData.free=wom;const ry=Math.atan2(-st.p[0],-st.p[1]);
   const [x,z]=rot(st.sx,st.sz,ry,-2+st.waiting.length*1.0+Math.random()*0.3,-0.2+Math.random()*0.4);g.position.set(x,0.3,z);g.rotation.y=ry;scene.add(g);st.waiting.push(g)}
 let riders=[];
 
@@ -567,9 +568,9 @@ function step(dt){
       if(d>14){s.served=false;continue}
       if(d<10&&Math.abs(P.speed)<1.3&&!s.served){
         if(!P.doors){if(s.waiting.length||riders.some(r=>r.dest===s.i))$('hint').textContent='Press E or tap Doors to open';continue}
-        s.served=true;let off=0,fare=0;riders=riders.filter(r=>{if(r.dest===s.i){off++;fare+=r.fare;return false}return true});
-        let on=0;while(s.waiting.length&&riders.length<40){const g=s.waiting.pop();scene.remove(g);let dest;do{dest=Math.floor(Math.random()*stops.length)}while(dest===s.i);riders.push({dest,fare:6+Math.floor(Math.random()*4)*3});on++}
-        if(off||on){earned+=fare;trips+=off;if(off)sfx.ding();sfx.whistle();toast(`${s.en}: ${on?on+' got in':''}${on&&off?' · ':''}${off?off+' got down · +₹'+fare:''}`);snap()}
+        s.served=true;let off=0,fare=0,fon=0;riders=riders.filter(r=>{if(r.dest===s.i){off++;fare+=r.fare;return false}return true});
+        let on=0;while(s.waiting.length&&riders.length<40){const g=s.waiting.pop();scene.remove(g);const free=!!g.userData.free;let dest;do{dest=Math.floor(Math.random()*stops.length)}while(dest===s.i);riders.push({dest,free,fare:free?0:6+Math.floor(Math.random()*4)*3});on++;if(free){fon++;vp++}}
+        if(off||on){earned+=fare;trips+=off;if(off)sfx.ding();sfx.whistle();toast(`${s.en}: ${on?on+' got in'+(fon?' ('+fon+' Vetri Payanam free ticket'+(fon>1?'s':'')+')':''):''}${on&&off?' · ':''}${off?off+' got down · +₹'+fare:''}`,2800);snap()}
         else toast(`${s.en} — nobody waiting`);
       }
     }
@@ -596,7 +597,7 @@ function hud(dt){
   const n=nextTarget();
   $('next').textContent=mode!=='mission'?'Free drive · enjoy the traffic':n?`${n.kind==='drop'?'Next stop':'Pick up at'}: ${n.s.en} · ${Math.round(n.d)} m`:'Waiting for passengers…';
   $('stats').textContent=`${kmh} km/h · ${riders.length} on board · ₹${earned}`;
-  $('onb').textContent=`${riders.length} on board`;$('earn').textContent=`₹${earned} collected · ${trips} dropped`;
+  $('onb').textContent=`${riders.length} on board`;$('earn').textContent=`₹${earned} collected · ${vp} Vetri Payanam rides`;
   if(!$('hint').textContent.startsWith('Press E')||Math.abs(P.speed)>1.3)$('hint').textContent='W / ↑ go · S / ↓ brake · A D steer · E doors · H horn';
   // minimap
   const Wm=map.width,pad=24,sc=(Wm-pad*2)/(MAX+B*0.6),o=pad+B*0.3*sc;
@@ -645,10 +646,10 @@ $('play').addEventListener('click',async()=>{
   toast(mode==='mission'?`Route ${nb.route}, ${nb.name}. Green dots on the map have passengers.`:`Free drive in ${nb.name}. Honk responsibly.`,3200);snap();
 });
 
-function snap(){hot?.snapshot?.(()=>({nbKey,mode,earned,trips}));try{localStorage.setItem('chennaibus',JSON.stringify({earned,trips}))}catch(e){}}
+function snap(){hot?.snapshot?.(()=>({nbKey,mode,earned,trips,vp}));try{localStorage.setItem('chennaibus',JSON.stringify({earned,trips,vp}))}catch(e){}}
 function start(d){
-  try{const s=JSON.parse(localStorage.getItem('chennaibus')||'{}');earned=s.earned|0;trips=s.trips|0}catch(e){}
-  if(d&&d.nbKey&&NB[d.nbKey]){nbKey=d.nbKey;mode=d.mode||mode;earned=d.earned|0;trips=d.trips|0;
+  try{const s=JSON.parse(localStorage.getItem('chennaibus')||'{}');earned=s.earned|0;trips=s.trips|0;vp=s.vp|0}catch(e){}
+  if(d&&d.nbKey&&NB[d.nbKey]){nbKey=d.nbKey;mode=d.mode||mode;earned=d.earned|0;trips=d.trips|0;vp=d.vp|0;
     cards.querySelectorAll('.card').forEach(x=>x.classList.toggle('sel',x.dataset.k===nbKey));document.querySelectorAll('.mode').forEach(x=>x.classList.toggle('sel',x.dataset.m===mode))}
   const go=()=>{if(ready3){$('play').disabled=false;$('play').textContent='Start driving'}};
   Promise.race([document.fonts?.load?Promise.all([document.fonts.load('800 48px "Baloo Thambi 2"','தமிழ்'),document.fonts.load('700 26px "Baloo Thambi 2"','A')]):Promise.resolve(),new Promise(r=>setTimeout(r,3500))]).then(go,go);
